@@ -7,7 +7,7 @@
     "dev": "vite --configLoader native --host 127.0.0.1",
     "build": "node sync-notices.mjs && vite build --configLoader native && node prepare-distribution.mjs && node prepare-offline.mjs",
     "preview": "vite preview --configLoader native --host 127.0.0.1",
-    "test": "node verify.mjs && node verify-design.mjs && node verify-features.mjs && node verify-formatting.mjs && node verify-distribution.mjs"
+    "test": "node verify.mjs && node verify-design.mjs && node verify-features.mjs && node verify-formatting.mjs && node verify-trash.mjs && node verify-distribution.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.2",

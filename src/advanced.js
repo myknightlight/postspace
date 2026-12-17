@@ -5,7 +5,7 @@ export function installAdvanced(api){
  const {$,esc,button,current,changed,persist,renderContent,renderList,openDialog,toast,getMode}=api;
  const histories=new Map();let replay=false;
  function record(){const d=current();if(!d||replay)return;let h=histories.get(d.id);if(!h){h={undo:[],redo:[]};histories.set(d.id,h)}h.undo.push({body:d.body,title:d.title});h.undo=h.undo.slice(-100);while(h.undo.length>1&&h.undo.reduce((n,item)=>n+item.body.length,0)>10*1024*1024)h.undo.shift();h.redo=[];syncHistory()}
- function syncHistory(){const h=histories.get(current()?.id);$('#undo').disabled=!h?.undo.length;$('#redo').disabled=!h?.redo.length}
+ function syncHistory(){const d=current(),h=histories.get(d?.id);$('#undo').disabled=!d||d.deleted||!h?.undo.length;$('#redo').disabled=!d||d.deleted||!h?.redo.length}
  function replayHistory(which){const d=current(),h=histories.get(d?.id);if(!d||d.deleted||!h?.[which].length)return;const snapshot=h[which].pop();h[which==='undo'?'redo':'undo'].push({body:d.body,title:d.title});replay=true;Object.assign(d,snapshot,{updated:Date.now()});renderContent();renderList();persist();replay=false;syncHistory()}
  const toolbar=$('.format-toolbar');toolbar.insertAdjacentHTML('beforebegin',`<nav class="format-groups" aria-label="Formatting compatibility"><button id="format-basic" aria-pressed="true">Basic</button><button id="format-extended" aria-pressed="false">Extended</button><button id="format-html" aria-pressed="false">HTML formatting</button><span id="format-note">CommonMark-compatible syntax</span></nav>`);
  toolbar.insertAdjacentHTML('afterbegin',button('undo','Undo','undo-2')+button('redo','Redo','redo-2'));
@@ -50,5 +50,6 @@ export function installAdvanced(api){
  $('#advanced-figure').onclick=()=>{const figure=selectionElement('figure'),image=figure?.querySelector('img')||selectionElement('img');if(!image)return toast('In Rich text, click an image or its caption first, then open Image caption / size.');modal('Image caption & size',`<form id="advanced-form" class="form-grid">${field('figure-alt','Alternative text','text',image.alt)}${field('figure-caption','Caption','text',figure?.querySelector('figcaption')?.textContent||'')}${field('figure-width','Width in pixels (40–1600)','number',image.getAttribute('width')||640)}<button>Update image</button></form>`,()=>{const width=Math.max(40,Math.min(1600,Number($('#figure-width').value)||640)),range=document.createRange();range.selectNode(figure||image);insert(`<figure><img src="${image.getAttribute('src')}" alt="${esc($('#figure-alt').value)}" width="${width}"><figcaption>${esc($('#figure-caption').value)}</figcaption></figure>`,range)})};
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())&&!$('#dialog').open&&['markdown-input','rich-input','title'].some(id=>$('#'+id).contains(e.target))){e.preventDefault();replayHistory(e.key.toLowerCase()==='y'||e.shiftKey?'redo':'undo')}});
  $('#rich-input').addEventListener('beforeinput',e=>{if(['historyUndo','historyRedo'].includes(e.inputType)){e.preventDefault();replayHistory(e.inputType==='historyUndo'?'undo':'redo')}});
- return {record,syncHistory};
+ function forget(ids){for(const id of ids)histories.delete(id);syncHistory()}
+ return {record,syncHistory,forget};
 }

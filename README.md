@@ -18,6 +18,8 @@ Fonts are bundled locally for offline use. Theme and writing-font preferences pe
 
 Drafts, trash, and up to 30 history snapshots per document live in IndexedDB in the current browser profile. Export JSON backups to move drafts between browsers or origins. Preview storage will not automatically transfer to post.space.fast.
 
+In **Trash**, select a draft to **Restore** or **Delete permanently**. **Empty Trash** removes every trashed draft, including any hidden by search. Both permanent-deletion actions require confirmation and remove the selected drafts' content, images, saved history, and session undo entries. Drafts outside Trash and previously downloaded backups are kept. Permanent deletion cannot be undone in the app; an earlier backup can be imported if needed. Deletions are only applied to the workspace after browser storage confirms the write.
+
 Markdown is the document format; rich text converts through Turndown. Basic formatting, tables, code languages, tasks, footnotes, highlights, formulas, and the supported HTML formatting are preserved through ordinary rich-text edits. Unsafe HTML and remote images are excluded. Arbitrary pasted HTML is sanitized and unsupported formatting may be removed.
 
 Writing tools include search and replace in Markdown source, folders and tags, a document outline, per-draft word goals, checklist editing, version comparison and restore, and keyboard shortcuts.
@@ -63,6 +65,8 @@ Validation: `node verify.mjs` checks IndexedDB reload, mode conversion, sanitize
 `node verify-formatting.mjs` checks rich-text conversion of the supported formatting, rendering, image insertion/export, undo/redo, compatibility toolbar groups, and offline use. Third-party notices are refreshed from the lockfile during each build by `sync-notices.mjs`.
 
 `node verify-distribution.mjs` checks the source archive's required files and exclusions, the source-download menu, license notices, and offline license access.
+
+`node verify-trash.mjs` checks permanent deletion, Empty Trash, confirmation/cancellation, storage-failure handling, preserved drafts, empty-workspace reload, and offline deletion using disposable test drafts.
 
 ## Self-host
 
