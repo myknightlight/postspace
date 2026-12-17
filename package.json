@@ -1,0 +1,40 @@
+{
+  "name": "post-space",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build && node prepare-distribution.mjs && node prepare-offline.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node verify.mjs && node verify-design.mjs && node verify-features.mjs && node verify-distribution.mjs"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/source-serif-4": "^5.3.2",
+    "diff": "^9.0.0",
+    "dompurify": "^3.3.0",
+    "lucide": "^0.468.0",
+    "marked": "^17.0.0",
+    "turndown": "^7.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "tar": "^8.1.9",
+    "vite": "^7.3.0"
+  },
+  "license": "AGPL-3.0-only",
+  "description": "Offline-first Markdown, rich-text, and checklist editor for self-hosting.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/myknightlight/postspace.git"
+  },
+  "bugs": {
+    "url": "https://github.com/myknightlight/postspace/issues"
+  },
+  "homepage": "https://github.com/myknightlight/postspace#readme",
+  "engines": {
+    "node": ">=24"
+  }
+}
