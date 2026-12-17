@@ -2,6 +2,8 @@
 
 An offline-first Markdown, rich-text, and checklist editor for self-hosting.
 
+From thought to draft.
+
 Repository: [myknightlight/postspace](https://github.com/myknightlight/postspace).
 
 ## Run locally
@@ -10,13 +12,24 @@ Use Node.js 24 LTS or newer and npm. Run `npm ci`, then `npm run dev`. For offli
 
 ## Features and storage
 
-Desktop notebook design: grey application chrome, burgundy selection, IBM Plex Sans controls, IBM Plex Mono Markdown, and Source Serif 4 reading text. Fonts are bundled locally. The light/dark toggle and reading-font selection persist in localStorage; the default theme follows the system until explicitly chosen. Drafts remain in IndexedDB.
+A desktop notebook layout with light and dark themes.
 
-Run `npm install`, `npm run build`, then `npm run preview -- --port 4173`.
+Fonts are bundled locally for offline use. Theme and writing-font preferences persist in localStorage; the default theme follows the system until you choose one. Drafts remain in IndexedDB.
 
 Drafts, trash, and up to 30 history snapshots per document live in IndexedDB in the current browser profile. Export JSON backups to move drafts between browsers or origins. Preview storage will not automatically transfer to post.space.fast.
 
+In **Trash**, select a draft to **Restore** or **Delete permanently**. **Empty Trash** removes every trashed draft, including any hidden by search. Both permanent-deletion actions require confirmation and remove the selected drafts' content, images, saved history, and session undo entries. Drafts outside Trash and previously downloaded backups are kept. Permanent deletion cannot be undone in the app; an earlier backup can be imported if needed. Deletions are only applied to the workspace after browser storage confirms the write.
+
 Markdown is the document format; rich text converts through Turndown. Basic formatting, tables, code languages, tasks, footnotes, highlights, formulas, and the supported HTML formatting are preserved through ordinary rich-text edits. Unsafe HTML and remote images are excluded. Arbitrary pasted HTML is sanitized and unsupported formatting may be removed.
+
+Writing tools include search and replace in Markdown source, folders and tags, a document outline, per-draft word goals, checklist editing, version comparison and restore, and keyboard shortcuts.
+
+- **Tools:** find and replace, document outline, folders/tags/goal settings, print/PDF options, and keyboard shortcuts.
+- **From template:** Formatting reference, Meeting notes, Article outline, Journal entry, Project brief, and Task list.
+- **Draft options (…):** duplicate a draft, compare and restore saved versions, or move a draft to Trash.
+- **Export:** Markdown, standalone HTML, clipboard copying, and print/PDF options.
+
+Print/PDF options provide A4 or Letter and 5–40 mm margins. Choose **Save as PDF** in the browser's print dialog. Printing uses a separate light document and does not change the editor theme.
 
 ### Formatting compatibility
 
@@ -47,18 +60,21 @@ Validation: `node verify.mjs` checks IndexedDB reload, mode conversion, sanitize
 
 `node verify-design.mjs` checks explicit theme toggles, persisted preferences, wrapped mobile titles, and offline fonts. `prepare-offline.mjs` runs after the production build to include built assets and fonts in the offline precache.
 
-Writing tools: find/replace in Markdown source, folder and tag filters, heading outline, per-draft word goals, five templates, checklist editing, saved-version comparison and restore, and keyboard shortcuts. Tools are available from the editor's Tools menu. Print/PDF options provide A4 or Letter and 5–40 mm margins; select Save as PDF in the browser print dialog. Printing uses a separate light document frame and does not change the editor theme.
-
 `node verify-features.mjs` tests the new workflows, rich-text task preservation, metadata backup/import, print frame settings, offline checklist editing, and mobile layouts. The print invocation is intercepted in automation; the OS print dialog and a physical printer are not automated.
 
 `node verify-formatting.mjs` checks rich-text conversion of the supported formatting, rendering, image insertion/export, undo/redo, compatibility toolbar groups, and offline use. Third-party notices are refreshed from the lockfile during each build by `sync-notices.mjs`.
 
+`node verify-distribution.mjs` checks the source archive's required files and exclusions, the source-download menu, license notices, and offline license access.
+
+`node verify-trash.mjs` checks permanent deletion, Empty Trash, confirmation/cancellation, storage-failure handling, preserved drafts, empty-workspace reload, and offline deletion using disposable test drafts.
+
 ## Self-host
 
-1. Download or clone the source, then run `npm ci` and `npm run build`.
-2. Upload the **entire contents of `dist/`** to your static host, including the source archive, licenses, fonts, service worker, and notices.
-3. Serve from the **root of a dedicated origin**, such as `https://notes.example.com/`, using HTTPS. Subdirectory hosting, including a default GitHub project Pages path, is not currently supported. No database or server-side runtime is needed.
-4. Keep the **Source & license** menu and source download available. Rebuild after modifications so `source.tar.gz` matches the application you deploy. Review AGPLv3's source-availability requirements when distributing or operating modified versions.
+1. Download or clone the source, then run `npm ci`.
+2. For another hostname, update the canonical URL in `index.html`, the sitemap URL in `public/robots.txt`, and the homepage URL in `public/sitemap.xml` to your deployment's HTTPS address. The repository defaults point to `https://post.space.fast/` and allow search indexing.
+3. Run `npm run build`, then upload the **entire contents of `dist/`** to your static host, including the source archive, licenses, fonts, service worker, and notices.
+4. Serve from the **root of a dedicated origin**, such as `https://notes.example.com/`, using HTTPS. Subdirectory hosting, including a default GitHub project Pages path, is not currently supported. No database or server-side runtime is needed.
+5. Keep the **Source & license** menu and source download available. Rebuild after modifications so `source.tar.gz` matches the application you deploy. Review AGPLv3's source-availability requirements when distributing or operating modified versions.
 
 The build creates an application source archive containing source files, lockfile, build scripts, tests, and notices. Unmodified npm dependencies are installed using the lockfile. See `THIRD_PARTY_NOTICES.md` for their licenses.
 
