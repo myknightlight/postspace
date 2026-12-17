@@ -16,7 +16,26 @@ Run `npm install`, `npm run build`, then `npm run preview -- --port 4173`.
 
 Drafts, trash, and up to 30 history snapshots per document live in IndexedDB in the current browser profile. Export JSON backups to move drafts between browsers or origins. Preview storage will not automatically transfer to post.space.fast.
 
-Markdown is the document format; rich text converts through Turndown. Embedded media and unsafe HTML are excluded. Advanced raw HTML and unsupported rich formatting are not preserved when editing in rich-text mode.
+Markdown is the document format; rich text converts through Turndown. Basic formatting, tables, code languages, tasks, footnotes, highlights, formulas, and the supported HTML formatting are preserved through ordinary rich-text edits. Unsafe HTML and remote images are excluded. Arbitrary pasted HTML is sanitized and unsupported formatting may be removed.
+
+### Formatting compatibility
+
+The toolbar separates syntax families without changing or removing document content:
+
+| Group | Features | Compatibility |
+| --- | --- | --- |
+| Basic | Headings, bold, italic, links, lists, quotes, inline/fenced code, dividers, images | CommonMark syntax; syntax highlighting is a viewer feature |
+| Extended | Tables, tasks, strikethrough | GitHub Flavored Markdown-style extensions |
+| Extended | Footnotes, `==highlight==`, `$inline math$`, `$$` display math blocks | Require a compatible viewer; support varies |
+| HTML formatting | Underline, superscript/subscript, alignment, colours, details/summary, page breaks, image captions and sizing | Embedded restricted HTML; GitHub and other viewers may strip styles or tags |
+
+Superscript/subscript extension syntax (`^text^`, `~text~`) also renders; toolbar buttons insert explicit HTML. Highlighting supports JavaScript, TypeScript, HTML/XML, CSS, Python, JSON, Bash, and SQL. Math uses KaTeX to generate MathML locally, with no external rendering service. Not every LaTeX command is supported. Currency expressions should not be enclosed in dollar delimiters unless intended as math.
+
+Use **HTML export** to preserve this application's rendered formatting, images, and MathML formulas. Use **Markdown export** when you want editable source; its appearance in other applications depends on their renderer. Page breaks apply when printing; screen previews show a marker.
+
+Choose **From template → Formatting reference** to try the syntax families. Formula source and footnote definitions are protected in rich text to preserve their Markdown; edit their source in Markdown mode.
+
+Local PNG/JPEG/WebP/GIF images up to 2 MB each are embedded as data URLs. They remain in JSON backups, Markdown source, and standalone HTML exports. External images are blocked. Some other viewers, including GitHub, may block embedded image data URLs even though the image syntax is standard Markdown. Large image-heavy documents consume more browser storage; back them up regularly. Rich-text image caption/size editing is available after clicking the image or caption. Undo/redo is per document for the current session, with up to 100 steps and a memory budget; persistent version history remains separate.
 
 Production builds install a service worker and cache the app shell and built assets after the first online visit. The UI shows when offline preparation completes. Installation availability depends on the browser.
 
@@ -31,6 +50,8 @@ Validation: `node verify.mjs` checks IndexedDB reload, mode conversion, sanitize
 Writing tools: find/replace in Markdown source, folder and tag filters, heading outline, per-draft word goals, five templates, checklist editing, saved-version comparison and restore, and keyboard shortcuts. Tools are available from the editor's Tools menu. Print/PDF options provide A4 or Letter and 5–40 mm margins; select Save as PDF in the browser print dialog. Printing uses a separate light document frame and does not change the editor theme.
 
 `node verify-features.mjs` tests the new workflows, rich-text task preservation, metadata backup/import, print frame settings, offline checklist editing, and mobile layouts. The print invocation is intercepted in automation; the OS print dialog and a physical printer are not automated.
+
+`node verify-formatting.mjs` checks rich-text conversion of the supported formatting, rendering, image insertion/export, undo/redo, compatibility toolbar groups, and offline use. Third-party notices are refreshed from the lockfile during each build by `sync-notices.mjs`.
 
 ## Self-host
 
