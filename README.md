@@ -4,7 +4,7 @@ An offline-first Markdown, rich-text, and checklist editor for self-hosting.
 
 From thought to draft.
 
-Repository: [myknightlight/postspace](https://github.com/myknightlight/postspace).
+Try Post Space: [post.space.fast](https://post.space.fast/).
 
 ## Run locally
 
